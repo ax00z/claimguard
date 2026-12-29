@@ -24,7 +24,20 @@ The sample is 1,000 made-up claims, 277 of them labelled as fraud.
 | Claims labelled as fraud | 67% |
 | All other claims | 49% |
 
-So the rules catch two thirds of the fraud, but they also flag about half of the honest claims. That is too many for a real team to review. The missing police report and odd-hour rules cause most of the flags, so they are the first ones to tighten.
+The rules catch two thirds of the fraud, but they also flag about half of the honest claims. That is too many for a real team to review.
+
+Looking at each rule shows where to start. If claims were picked at random, 28% would be fraud:
+
+| Rule | Claims flagged | Labelled as fraud |
+|---|---|---|
+| No police report after a collision | 255 | 42% |
+| Incident between midnight and 6 AM | 248 | 38% |
+| Multi-vehicle crash with no witnesses | 119 | 33% |
+| Claim very large compared with the premium | 62 | 29% |
+
+The premium rule is hardly better than picking at random, so it is the first to change or drop. The other rules flag fewer than 20 claims each, which is too few to judge.
+
+Run `python evaluate.py` to get these numbers yourself.
 
 Two limits to keep in mind:
 
@@ -51,6 +64,7 @@ streamlit run app.py         # launches the dashboard
 claimguard/
   app.py                    # Streamlit dashboard
   generate_data.py          # Synthetic data generator
+  evaluate.py               # Compares flags with the fraud labels
   requirements.txt
   data/
     insurance_claims.csv    # Generated dataset (1,000 claims)
