@@ -1,46 +1,39 @@
 # ClaimGuard
 
-Rule-based fraud detection system for auto insurance claims. Flags suspicious claims using 12 statistical and behavioral detection rules, each with a human-readable explanation. No black-box models.
+Checks car insurance claims against 12 fraud rules and explains every flag in plain language, so a person can decide what to look at first.
 
-## What It Does
+A flag is a reason to look closer. It is not proof of fraud.
 
-ClaimGuard ingests auto insurance claims data and runs it through a multi-layered detection engine that checks for:
+## The rules
 
-**Claim Amount Anomalies**
-- Claims exceeding 2 standard deviations above the mean for their incident type
-- Component amounts that don't sum to the reported total
-- Single claim components accounting for over 90% of the total
+| Group | What gets flagged |
+|---|---|
+| **Claim amount** | Unusually high for that type of incident; parts that don't add up to the total; one part making up over 90% of the total |
+| **Timing** | Customer for under 6 months; incident between midnight and 6 AM; customer for under 12 months with a large claim |
+| **Behaviour** | More than one claim that looks like the same person; collision with no police report; multi-vehicle crash with no witnesses |
+| **Statistics** | Claim very large compared with the premium; many claims from one zip code; high capital losses with a large claim |
 
-**Temporal Patterns**
-- Claims filed within 6 months of policy inception
-- Incidents occurring between midnight and 5 AM
-- New policies with claims above the 75th percentile
+Each flag has a severity from 1 to 5 and a written reason.
 
-**Behavioral Indicators**
-- Repeat claimant profiles
-- Missing police reports on collision claims
-- Zero witnesses on multi-vehicle incidents
+## Results on the sample data
 
-**Statistical Outliers**
-- Claim-to-premium ratios with z-scores above 2
-- Geographic clustering of claims by zip code
-- High capital losses combined with high claims (financial distress signal)
+The sample is 1,000 made-up claims, 277 of them labelled as fraud.
 
-Every flag includes a severity score (1-5) and a plain-language explanation of why it was triggered.
+| | Share flagged |
+|---|---|
+| Claims labelled as fraud | 67% |
+| All other claims | 49% |
 
-## Results
+So the rules catch two thirds of the fraud, but they also flag about half of the honest claims. That is too many for a real team to review. The missing police report and odd-hour rules cause most of the flags, so they are the first ones to tighten.
 
-On a 1,000-claim dataset:
-- **743 flags** generated across **542 claims**
-- **66.8% catch rate** against known fraud labels
-- **12 distinct flag types** across 4 categories
+Two limits to keep in mind:
 
-## Tech Stack
+- The fraud labels were generated using some of the same signs the rules look for, so real results would differ.
+- Two rules never fire on this sample: totals that don't add up, and repeat claimants.
 
-- **Python** / pandas / NumPy / SciPy for data processing and flag logic
-- **Streamlit** for the interactive dashboard
-- **Plotly** for charts and distribution visualizations
-- **PostgreSQL-ready** schema (runs on SQLite/CSV for demo)
+## Built with
+
+Python, pandas, NumPy, Streamlit and Plotly. The data is a CSV file.
 
 ## Setup
 
@@ -66,17 +59,13 @@ claimguard/
     flag_engine.py          # Core detection logic (12 rules)
 ```
 
-## How The Flag Engine Works
+## Why rules and not machine learning
 
-Each claim passes through all 12 detection rules. Rules that trigger produce a flag with a code, category, severity, and explanation. Flags are aggregated into a composite risk score per claim.
+An investigator has to explain why a claim was held. "No police report was filed for this collision" is something they can check and act on. "87% likely to be fraud" is not.
 
-The engine is intentionally rule-based rather than ML-based. In insurance fraud investigation, adjusters and regulators need to understand exactly why a claim was escalated. A flag that says "claim amount is 2.4 standard deviations above the mean for rear-end collisions" is actionable. A model that outputs "87% fraud probability" is not.
+## Use your own data
 
-## Dataset
-
-Uses synthetic data modeled on the Kaggle Auto Insurance Claims schema (1,000 rows, 38 columns). The data generator (`generate_data.py`) produces realistic distributions with embedded fraud patterns that correlate with known industry indicators (new policy + high claim, odd-hour incidents, missing documentation).
-
-To use your own data, format it to match the column schema in `generate_data.py` and place the CSV in `data/`.
+Match the columns in `generate_data.py` and put the CSV in `data/`.
 
 ## License
 
